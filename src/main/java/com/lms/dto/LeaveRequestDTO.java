@@ -18,9 +18,10 @@ public class LeaveRequestDTO {
     private LocalDateTime toDate;
     private Status status;
     private String leaveType;
+    private String reason;
 
     public LeaveRequest toEntity(){
-        return new LeaveRequest(id, employeeId, managerId, fromDate, toDate, status, leaveType);
+        return new LeaveRequest(id, employeeId, managerId, fromDate, toDate, status, leaveType, reason);
     }
 
 }

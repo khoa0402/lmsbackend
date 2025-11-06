@@ -30,7 +30,9 @@ public class Employee {
     @Column(unique = true)
     private String idNumber;
 
+    private Long managerId;
+
     public EmployeeDTO toDTO(){
-        return new EmployeeDTO(this.id, this.email, this.name, this.password, this.dob, this.phone, this.address, this.department, this.idNumber);
+        return new EmployeeDTO(this.id, this.email, this.name, this.password, this.dob, this.phone, this.address, this.department, this.idNumber, this.managerId);
     }
 }

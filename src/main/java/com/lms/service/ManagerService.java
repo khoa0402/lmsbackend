@@ -11,4 +11,6 @@ public interface ManagerService {
     public ManagerDTO updateManager(ManagerDTO managerDTO) throws LmsException;
     public Boolean managerExists(Long id) throws LmsException;
     public List<ManagerDropdown> getManangerDropdown() throws LmsException;
+    List<ManagerDTO> getAllManagers() throws LmsException;
+    ManagerDTO getManagerByEmployeeId(Long employeeId) throws LmsException;
 }

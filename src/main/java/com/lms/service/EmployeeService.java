@@ -11,4 +11,6 @@ public interface EmployeeService {
     public EmployeeDTO updateEmployee(EmployeeDTO employeeDTO) throws LmsException;
     public Boolean employeeExists(Long id) throws LmsException;
     public List<EmployeeDTO> getAllEmployees() throws LmsException;
+    List<EmployeeDTO> getEmployeesByManagerId(Long managerId) throws LmsException;
+
 }

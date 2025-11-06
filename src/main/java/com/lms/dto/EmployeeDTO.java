@@ -20,8 +20,9 @@ public class EmployeeDTO {
     private String address;
     private String department;
     private String idNumber;
+    private Long managerId;
 
     public Employee toEntity(){
-        return new Employee(this.id, this.email, this.name, this.password, this.dob, this.phone, this.address, this.department, this.idNumber);
+        return new Employee(this.id, this.email, this.name, this.password, this.dob, this.phone, this.address, this.department, this.idNumber, this.managerId);
     }
 }

@@ -44,4 +44,14 @@ public class ManagerAPI {
     public ResponseEntity<List<ManagerDropdown>> getManagerDropdowns() throws LmsException {
         return new ResponseEntity<>(managerService.getManangerDropdown(), HttpStatus.OK);
     }
+
+    @GetMapping("/getAll")
+    public ResponseEntity<List<ManagerDTO>> getAllManagers() throws LmsException {
+        return new ResponseEntity<>(managerService.getAllManagers(), HttpStatus.OK);
+    }
+
+    @GetMapping("/getByEmployee/{employeeId}")
+    public ResponseEntity<ManagerDTO> getManagerByEmployee(@PathVariable Long employeeId) throws LmsException {
+        return new ResponseEntity<>(managerService.getManagerByEmployeeId(employeeId), HttpStatus.OK);
+    }
 }

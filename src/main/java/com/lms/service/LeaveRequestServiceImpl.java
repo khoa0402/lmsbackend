@@ -1,11 +1,7 @@
 package com.lms.service;
 
-import com.lms.dto.EmployeeDTO;
-import com.lms.dto.LeaveRequestDetails;
-import com.lms.dto.ManagerDTO;
-import com.lms.dto.Status;
+import com.lms.dto.*;
 import com.lms.entity.LeaveRequest;
-import com.lms.dto.LeaveRequestDTO;
 import com.lms.exception.LmsException;
 import com.lms.repository.EmployeeRepository;
 import com.lms.repository.LeaveRequestRepository;
@@ -32,6 +28,9 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
     @Autowired
     private EmployeeService employeeService;
 
+    @Autowired
+    private NotificationService notificationService;
+
     @Override
     public Long scheduleLeaveRequest(LeaveRequestDTO leaveRequestDTO) throws LmsException {
         Boolean managerExists = managerRepository.existsById(leaveRequestDTO.getManagerId());
@@ -42,28 +41,77 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
         if (!employeeExists) {
             throw new LmsException("EMPLOYEE_NOT_FOUND");
         }
-        leaveRequestDTO.setStatus(Status.SCHEDULED);
+        leaveRequestDTO.setStatus(Status.PENDING);
+
+        try {
+            EmployeeDTO employeeDTO = employeeService.getEmployeeById(leaveRequestDTO.getEmployeeId());
+            NotificationDTO n = new NotificationDTO();
+            n.setRecipientId(leaveRequestDTO.getManagerId());
+            n.setSenderId(employeeDTO.getId());
+            n.setSenderName(employeeDTO.getName());
+            n.setTitle("New Leave Request");
+            n.setMessage(employeeDTO.getName() + " send new leave request");
+            n.setUrl("/manager/leave-requests");
+            n.setRead(false);
+            n.setType("LEAVE_REQUEST_NEW");
+            notificationService.createNotification(n);
+        } catch (Exception ex) {
+            System.err.println("Failed to create notification: " + ex.getMessage());
+        }
+
         return leaveRequestRepository.save(leaveRequestDTO.toEntity()).getId();
     }
 
     @Override
     public void cancelLeaveRequest(Long leaveRequestId) throws LmsException {
         LeaveRequest leaveRequest = leaveRequestRepository.findById(leaveRequestId).orElseThrow(()->new LmsException("LEAVE_REQUEST_NOT_FOUND"));
-        if(leaveRequest.getStatus().equals(Status.CANCELLED)){
-            throw new LmsException("LEAVE_REQUEST_ALREADY_CANCELLED");
+        if(leaveRequest.getStatus().equals(Status.REJECTED)){
+            throw new LmsException("LEAVE_REQUEST_ALREADY_REJECTED");
         }
-        leaveRequest.setStatus(Status.CANCELLED);
+        leaveRequest.setStatus(Status.REJECTED);
         leaveRequestRepository.save(leaveRequest);
+
+        try {
+            ManagerDTO managerDTO = managerService.getManagerById(leaveRequest.getManagerId());
+            NotificationDTO n = new NotificationDTO();
+            n.setRecipientId(leaveRequest.getEmployeeId());
+            n.setSenderId(managerDTO.getId());
+            n.setSenderName(managerDTO.getName());
+            n.setTitle("Leave Request Rejected");
+            n.setMessage("Your leave request was rejected by " + managerDTO.getName());
+            n.setUrl("/employee/leave-requests");
+            n.setRead(false);
+            n.setType("LEAVE_REQUEST_REJECTED");
+            notificationService.createNotification(n);
+        } catch (Exception ex) {
+            System.err.println("Failed to create notification: " + ex.getMessage());
+        }
     }
 
     @Override
     public void completeLeaveRequest(Long leaveRequestId) throws LmsException {
         LeaveRequest leaveRequest = leaveRequestRepository.findById(leaveRequestId).orElseThrow(()->new LmsException("LEAVE_REQUEST_NOT_FOUND"));
-        if(leaveRequest.getStatus().equals(Status.COMPLETED)){
-            throw new LmsException("LEAVE_REQUEST_ALREADY_COMPLETED");
+        if(leaveRequest.getStatus().equals(Status.APPROVED)){
+            throw new LmsException("LEAVE_REQUEST_ALREADY_APPROVED");
         }
-        leaveRequest.setStatus(Status.COMPLETED);
+        leaveRequest.setStatus(Status.APPROVED);
         leaveRequestRepository.save(leaveRequest);
+
+        try {
+            ManagerDTO managerDTO = managerService.getManagerById(leaveRequest.getManagerId());
+            NotificationDTO n = new NotificationDTO();
+            n.setRecipientId(leaveRequest.getEmployeeId());
+            n.setSenderId(managerDTO.getId());
+            n.setSenderName(managerDTO.getName());
+            n.setTitle("Leave Request Approved");
+            n.setMessage("Your leave request was approved by " + managerDTO.getName());
+            n.setUrl("/employee/leave-requests");
+            n.setRead(false);
+            n.setType("LEAVE_REQUEST_APPROVED");
+            notificationService.createNotification(n);
+        } catch (Exception ex) {
+            System.err.println("Failed to create notification: " + ex.getMessage());
+        }
     }
 
     @Override
@@ -76,7 +124,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
         LeaveRequestDTO leaveRequestDTO = leaveRequestRepository.findById(leaveRequestId).orElseThrow(()->new LmsException("LEAVE_REQUEST_NOT_FOUND")).toDTO();
         ManagerDTO managerDTO = managerService.getManagerById(leaveRequestDTO.getManagerId());
         EmployeeDTO employeeDTO = employeeService.getEmployeeById(leaveRequestDTO.getEmployeeId());
-        return new LeaveRequestDetails(leaveRequestDTO.getId(), leaveRequestDTO.getEmployeeId(), employeeDTO.getName(), employeeDTO.getEmail(), leaveRequestDTO.getManagerId(), managerDTO.getName(), leaveRequestDTO.getFromDate(), leaveRequestDTO.getToDate(), leaveRequestDTO.getStatus(), leaveRequestDTO.getLeaveType());
+        return new LeaveRequestDetails(leaveRequestDTO.getId(), leaveRequestDTO.getEmployeeId(), employeeDTO.getName(), employeeDTO.getEmail(), leaveRequestDTO.getManagerId(), managerDTO.getName(), leaveRequestDTO.getFromDate(), leaveRequestDTO.getToDate(), leaveRequestDTO.getStatus(), leaveRequestDTO.getLeaveType(), leaveRequestDTO.getReason());
     }
 
     @Override

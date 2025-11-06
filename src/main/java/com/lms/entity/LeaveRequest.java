@@ -27,9 +27,10 @@ public class LeaveRequest {
     private LocalDateTime toDate;
     private Status status;
     private String leaveType;
+    private String reason;
 
     public LeaveRequestDTO toDTO(){
-        return new LeaveRequestDTO(id, employeeId, managerId, fromDate, toDate, status, leaveType);
+        return new LeaveRequestDTO(id, employeeId, managerId, fromDate, toDate, status, leaveType, reason);
     }
 
     public LeaveRequest(Long id){

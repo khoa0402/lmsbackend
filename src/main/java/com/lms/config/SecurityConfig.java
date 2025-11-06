@@ -36,7 +36,7 @@ public class SecurityConfig {
 //        http.authorizeRequests((requests)->requests.requestMatchers("/**").permitAll().anyRequest().authenticated());
 //        http.csrf().disable();
 //        return http.build();
-        http.csrf(csrf -> csrf.disable()).authorizeHttpRequests(auth->auth.requestMatchers("/user/**", "/profile/employee/**", "/profile/manager/**", "/leave-request/**").permitAll().anyRequest().authenticated()).addFilterBefore(jwtRequestFilter(), UsernamePasswordAuthenticationFilter.class);
+        http.csrf(csrf -> csrf.disable()).authorizeHttpRequests(auth->auth.requestMatchers("/user/**", "/profile/employee/**", "/profile/manager/**", "/leave-request/**", "/notifications/**", "/leave-balance/**", "/dashboard/**").permitAll().anyRequest().authenticated()).addFilterBefore(jwtRequestFilter(), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 }

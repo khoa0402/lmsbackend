@@ -20,4 +20,5 @@ public class LeaveRequestDetails {
     private LocalDateTime toDate;
     private Status status;
     private String leaveType;
+    private String reason;
 }

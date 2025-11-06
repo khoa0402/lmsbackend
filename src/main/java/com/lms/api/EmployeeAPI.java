@@ -46,4 +46,10 @@ public class EmployeeAPI {
     public ResponseEntity<List<EmployeeDTO>> getAllEmployees() throws LmsException {
         return new ResponseEntity<>(employeeService.getAllEmployees(), HttpStatus.OK);
     }
+
+    @GetMapping("/getByManager/{managerId}")
+    public ResponseEntity<List<EmployeeDTO>> getEmployeesByManager(@PathVariable Long managerId) throws LmsException {
+        return new ResponseEntity<>(employeeService.getEmployeesByManagerId(managerId), HttpStatus.OK);
+    }
+
 }

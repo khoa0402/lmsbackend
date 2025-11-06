@@ -41,4 +41,12 @@ public class EmployeeServiceImpl implements EmployeeService{
     public List<EmployeeDTO> getAllEmployees() throws LmsException {
         return ((List<Employee>) employeeRepository.findAll()).stream().map(employee -> employee.toDTO()).toList();
     }
+
+    @Override
+    public List<EmployeeDTO> getEmployeesByManagerId(Long managerId) throws LmsException {
+        return employeeRepository.findByManagerId(managerId)
+                .stream()
+                .map(Employee::toDTO)
+                .toList();
+    }
 }
